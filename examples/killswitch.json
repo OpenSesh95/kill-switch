@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "switches": {
+    "*": { "killed": false, "reason": "", "at": 0, "by": "" },
+    "agent": { "killed": false, "reason": "every agent:<name> stops when this trips", "at": 0, "by": "" },
+    "job:nightly-backup": { "killed": true, "reason": "storage migration in progress", "at": 0, "by": "ops" }
+  }
+}

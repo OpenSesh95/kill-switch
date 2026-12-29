@@ -1,0 +1,5 @@
+# Every job runs under its own scope. Trip "job" to freeze all of them, "*" to freeze everything.
+KILLSWITCH_FILE=/etc/killswitch/state.json
+KILLSWITCH_AUDIT=/var/log/killswitch.jsonl
+15 2 * * *  kill-switch run job:nightly-backup -- /usr/local/bin/backup.sh
+*/15 * * * * kill-switch run job:inbox-sweep -- /usr/local/bin/sweep.sh
