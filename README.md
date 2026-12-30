@@ -4,6 +4,29 @@
 
 When you run unattended automation, "how do I make it all stop right now?" needs an answer that works at 2 a.m. from a phone. This is that answer, in ~300 lines of standard-library Python.
 
+## 🏗️ Architecture
+
+Every caller asks `KillSwitch.check(scope)`. It reads the sources in order (environment, state file, HTTPS URL); the first one that kills a matching scope wins, and a source that can't be read counts as killed unless fail-open is set.
+
+```mermaid
+flowchart LR
+    env["EnvSource<br/>KILLSWITCH_* variables"] --> check
+    file[("FileSource<br/>JSON state file")] --> check
+    http["HttpSource<br/>HTTPS URL, cached ttl"] --> check
+    check{"KillSwitch.check(scope)<br/>* / kind / kind:name"} -->|"Decision"| callers
+    callers["ensure() · guard() · @require() · run()"] -->|killed| killed["Killed exception<br/>or exit 75"]
+    callers -->|live| work["your job or agent step"]
+    run["run(scope, argv)"] -->|"polls check(), SIGTERM on trip"| child["subprocess"]
+    cli["kill-switch check / status / trip / reset / run"] --> check
+    cli -->|"trip / reset: atomic write"| file
+    callers -->|"audit()"| audit[("KILLSWITCH_AUDIT<br/>JSONL log")]
+```
+
+- `src/killswitch/sources.py`: `EnvSource`, `FileSource`, `HttpSource`
+- `src/killswitch/core.py`: `KillSwitch`, `Decision`, `Killed`, `EXIT_KILLED` (75)
+- `src/killswitch/cli.py`: `check`, `status`, `trip`, `reset`, `run`
+- More detail: `docs/ARCHITECTURE.md`
+
 ## How it decides
 
 - **Scopes:** `*` (everything), a kind like `job` or `agent` (every `job:<name>`), or one `kind:name`.
