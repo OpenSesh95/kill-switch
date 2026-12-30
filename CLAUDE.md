@@ -1,11 +1,9 @@
 # kill-switch — agent instructions
 
-This repo is governed by the Mitya coding profile (v1.1.0).
+This repo follows the coding profile below (v1.1.0).
 All changes must satisfy the 12-rule gate before landing.
 
-The canonical profile lives at: OpenSesh95/mitya/_system/coding-profile.md
-
-## Rules (summary — see Mitya for the full profile)
+## Rules
 
 1. Plain-language PR explanation
 2. No new special cases; regressions are stops
